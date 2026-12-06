@@ -21,15 +21,30 @@
 ## Real-World Tasks (Simple → Complex)
 
 ### Task 1 (Simple): LLM Config & Input Batch Validator (`validator.py`)
-**Real Use Case:** Before sending user inputs to an LLM API, production services validate config parameters and sanitize/filter inputs to avoid wasted tokens and runtime crashes.
-- Write `validate_config(config: dict) -> dict`:
-  - Must require `model` (non-empty `str`) and `api_key` (non-empty `str`).
-  - `temperature` (optional, default `0.7`) must be `0.0 <= temperature <= 2.0`.
-  - `max_tokens` (optional, default `512`) must be a positive `int`.
-  - Raise `ValueError` with a clear message on any invalid field.
-- Write `prepare_prompts(raw_inputs: list[str], max_chars: int = 500) -> dict`:
-  - Strip whitespace, drop empty strings, and separate valid prompts from oversized ones (`len > max_chars`).
-  - Return `{"valid": [...], "rejected": [...], "total_chars": int}`.
+**Real Use Case:** Before sending user inputs to an LLM API, production services validate config parameters and sanitize/filter inputs to avoid wasted tokens and runtime crashes.  
+**What You're Learning:** Type hints, input validation, raising `ValueError` on bad boundaries, and normalizing data before it hits an API.
+
+1. **`validate_config(config: dict) -> dict`**
+   - **Input:** A `dict` of model settings (e.g. `{"model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "api_key": "abc123"}`, with optional `temperature` and `max_tokens`).
+   - **Rules:**
+     - `model` and `api_key` must be non-empty strings.
+     - `temperature` (default `0.7`) must be `0.0 <= temperature <= 2.0`.
+     - `max_tokens` (default `512`) must be a positive `int`.
+   - **Expected Output:**
+     - If valid: returns the normalized `dict` with defaults filled in, e.g. `{"model": "...", "api_key": "abc123", "temperature": 0.7, "max_tokens": 512}`.
+     - If invalid: raises `ValueError("...")` with a clear message.
+
+2. **`prepare_prompts(raw_inputs: list[str], max_chars: int = 500) -> dict`**
+   - **Input:** A `list[str]` of raw user prompts, e.g. `["  Explain RAG  ", "", "   ", "What is an embedding?", "x" * 600]`.
+   - **Rules:** Strip whitespace from each string, drop empty strings, and put prompts longer than `max_chars` into `rejected`.
+   - **Expected Output:**
+     ```python
+     {
+         "valid": ["Explain RAG", "What is an embedding?"],
+         "rejected": ["x" * 600],
+         "total_chars": 32,  # sum of len() of all strings in "valid"
+     }
+     ```
 - **Done when:** Running `python validator.py` tests both valid and invalid configs/inputs and prints clean results.
 
 ### Task 2 (Intermediate): Resilient API Client with Exponential Backoff (`api_client.py`)
