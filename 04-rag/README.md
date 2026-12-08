@@ -22,11 +22,18 @@
 3. **Grounded Generation & Citations:**
    - Instruct the LLM to answer **only** from the retrieved chunks, cite chunk IDs (`[runbook#c0]`), and explicitly say `"I don't know based on the provided context"` when evidence is missing.
 
-4. **RAG Evaluation Triad:**
+4. **RAG Evaluation Triad & Ranking/Context Metrics:**
    - Measure retrieval separately from generation:
-     - **Retrieval Recall@K & MRR:** Did the retriever fetch the right document in the top `K`?
-     - **Faithfulness (Groundedness):** Is every claim in the answer supported by retrieved context?
-     - **Answer Relevance:** Does the response actually answer the user's question?
+     - **Retrieval Metrics:** `Recall@K` (coverage of relevant docs), `Precision@K` (fraction of retrieved chunks that are relevant), `MRR` (rank of first relevant hit), and `NDCG@K` (Normalized Discounted Cumulative Gain—rewards placing relevant chunks higher with logarithmic rank decay).
+     - **RAGAS Context Metrics:** **Context Precision** (are relevant chunks ranked above irrelevant noise?) and **Context Recall** (are all ground-truth facts present in the retrieved context?).
+     - **Generation Metrics:** **Faithfulness (Groundedness)** (every claim supported by context) and **Answer Relevance** (actually answers the question).
+
+5. **Pure Python vs. LangChain Comparison:**
+   - This module builds the full RAG loop from scratch in pure Python (`chunk_text`, `HybridRetriever`, `rrf_fuse`) so you understand every detail (tokenization, BM25, cosine similarity, RRF).
+   - In production ecosystems like **LangChain**, the same building blocks map directly to framework primitives:
+     - `chunk_text(...)` → `RecursiveCharacterTextSplitter(chunk_size=..., chunk_overlap=..., separators=["\n\n", "\n", ". ", " "])`
+     - `HybridRetriever` → `EnsembleRetriever` (combining a vectorstore `VectorStoreRetriever` + `BM25Retriever` via RRF)
+     - `answer_query(...)` → LCEL `Runnable` chain (`{"context": retriever | format_docs, "question": RunnablePassthrough()} | prompt | llm | StrOutputParser()`)
 
 ---
 
@@ -73,8 +80,8 @@
 - **Done when:** Running `python simple_rag.py` indexes sample docs, retrieves via Hybrid RRF, and answers with citations (plus cleanly refuses an out-of-scope question).
 
 ### Task 3 (Complex): RAG Evaluation Suite (`rag_eval.py`)
-**Real Use Case:** Proving to stakeholders (and interviewers) that changing chunk sizes or adding BM25 actually improved retrieval recall and reduced hallucinations.  
-**What You're Learning:** Automated `Recall@K`, `MRR` (Mean Reciprocal Rank), citation checking, and LLM-as-a-judge faithfulness scoring.
+**Real Use Case:** Proving to stakeholders (and interviewers) that changing chunk sizes or adding BM25 actually improved retrieval ranking, context coverage, and groundedness.  
+**What You're Learning:** Automated `Recall@K`, `Precision@K`, `MRR`, `NDCG@K`, RAGAS-style **Context Precision** & **Context Recall**, citation checking, and LLM-as-a-judge faithfulness scoring.
 
 - **`evaluate_rag(eval_set: list[dict], top_k: int = 2, live: bool = False) -> dict`**
   - **Input:** A golden evaluation dataset of `{"question", "expected_doc_id", "expected_keywords"}` items.
@@ -83,11 +90,15 @@
     {
         "num_questions": 4,
         "recall_at_k": 1.0,
-        "mrr": 0.875,
+        "precision_at_k": 0.625,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.807,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
         "per_question": [...],
     }
     ```
-- **Done when:** Running `python rag_eval.py` prints deterministic retrieval metrics (`Recall@K`, `MRR`), and `python rag_eval.py --live` also runs live embeddings, grounded generation, and LLM-as-a-judge faithfulness scores.
+- **Done when:** Running `python rag_eval.py` prints deterministic retrieval & context metrics (`Recall@K`, `Precision@K`, `MRR`, `NDCG@K`, `Context Precision`, `Context Recall`), and `python rag_eval.py --live` also runs live embeddings, grounded generation, and LLM-as-a-judge faithfulness scores.
 
 ---
 
@@ -100,4 +111,4 @@
 ---
 
 ## Interview Takeaway
-> *"To make RAG reliable in production, I use sentence-aware overlapping chunks with metadata, combine dense embeddings and BM25 via Reciprocal Rank Fusion, enforce strict citation-only prompting, and track `Recall@K`, `MRR`, and LLM-as-a-judge faithfulness before shipping changes."*
+> *"To make RAG reliable in production, I use sentence-aware overlapping chunks with metadata (equivalent to `RecursiveCharacterTextSplitter`), combine dense embeddings and BM25 via Reciprocal Rank Fusion, enforce strict citation-only prompting, and track `Recall@K`, `Precision@K`, `MRR`, `NDCG@K`, Context Precision/Recall, and LLM-as-a-judge faithfulness before shipping changes."*

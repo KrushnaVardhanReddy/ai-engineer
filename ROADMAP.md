@@ -38,12 +38,12 @@
 ### Days 21–45 (25 Days): RAG (Retrieval-Augmented Generation) & Basic Evals
 - **Folders:** `04-rag/`, `projects/02-rag-app/`
 - **Topics:**
-  - [ ] Document ingestion & chunking strategies
-  - [ ] Embeddings & vector databases
+  - [ ] Document ingestion & chunking strategies (pure Python + **LangChain** loaders/splitters)
+  - [ ] Embeddings & vector databases (plus **LangChain** retriever/vector-store abstractions)
   - [ ] Hybrid search (dense + BM25/keyword) & reranking
-  - [ ] Query transformation & citation/grounding
+  - [ ] Query transformation, citation/grounding & **LangChain** runnable RAG chains
   - [ ] Basic RAG evaluation (faithfulness, relevance, retrieval recall)
-- **Project 2 (`projects/02-rag-app/`):** Build and deploy an end-to-end **RAG Application** with evaluation metrics (your primary interview anchor project).
+- **Project 2 (`projects/02-rag-app/`):** Build and deploy an end-to-end **RAG Application** (pure-Python Hybrid RRF core + **LangChain** integration) with evaluation metrics (your primary interview anchor project).
 
 ---
 
@@ -60,10 +60,11 @@ By Day 45, you should have:
 ### Days 46–65 (20 Days): AI Agents & Context Engineering
 - **Folders:** `05-agents/`, `projects/03-production-agent/`
 - **Topics:**
-  - [ ] ReAct / tool-use loops, planning, memory
-  - [ ] Multi-step agent workflows & human-in-the-loop
+  - [ ] ReAct / tool-use loops, planning, memory (pure Python fundamentals)
+  - [ ] **LangGraph (`StateGraph`)**: `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, and conditional edges
+  - [ ] Multi-step agent workflows, human-in-the-loop (HITL), and concurrency (`asyncio` vs `multiprocessing`)
   - [ ] Context engineering for long-horizon tasks
-- **Project 3 (`projects/03-production-agent/`):** Build a production-style agent.
+- **Project 3 (`projects/03-production-agent/`):** Build a production-style agent orchestrated with **LangGraph (`StateGraph`)** + **LangChain** tools, guardrails, and HITL gates.
 
 ### Days 66–80 (15 Days): Evals, Security & AI System Design
 - **Folders:** `06-evals-security-system-design/`

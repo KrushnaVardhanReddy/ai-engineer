@@ -1,7 +1,7 @@
 # Module 05: AI Agents & Context Engineering
 
 **Duration:** 20 Days (Days 46–65 · Jan 19 – Feb 7, 2027)  
-**Goal:** Build bounded, production-ready AI agents using the ReAct loop, reliable tool execution, context management, and safety guardrails (step limits, token budgets, and human-in-the-loop approval).
+**Goal:** Build bounded, production-ready AI agents from **both worlds**: pure-Python fundamentals (ReAct loop, reliable tool execution, safety guardrails) and **LangGraph `StateGraph`** (typed state, reducers, `async def` nodes, conditional edges, and concurrency).
 
 ---
 
@@ -16,6 +16,15 @@
 3. **Guardrails Are Mandatory:**
    - Autonomous loops can spin forever, hallucinate tool names/arguments, burn token budgets, or run destructive actions.
    - Always enforce `max_steps`, a `token_budget`, strict tool argument validation, and **Human-in-the-Loop (HITL)** confirmation for write/irreversible tools.
+4. **Pure Python ReAct vs. LangGraph `StateGraph`:**
+   - **Pure Python (`react_agent.py`, `agent_with_guardrails.py`):** Zero-magic control loop so you deeply understand prompt/observation formatting, token accounting, loop detection, and HITL gates.
+   - **LangGraph `StateGraph` (`langgraph_agent.py`):** Production orchestration using an explicit state machine (`TypedDict` state + `async def` nodes + `add_conditional_edges`) with native support for parallel fan-out/fan-in, checkpointing, and durable HITL interrupts.
+5. **Async State Updates & Reducers (`Annotated[list, operator.add]`):**
+   - In a concurrent `StateGraph` superstep, multiple `async def` nodes read the same immutable state snapshot and return partial delta dicts (e.g., `{"tool_results": [item]}`).
+   - Without a reducer, parallel writes to the same key would cause a **last-write-wins race condition** or force coarse global locks around state mutation. Annotating fields with `Annotated[list[...], operator.add]` merges deltas deterministically after the superstep—no manual locking, no lost updates.
+6. **Concurrency Model — `asyncio` vs. `multiprocessing`:**
+   - **`asyncio` (I/O-bound tasks):** Best for concurrent LLM API calls, HTTP tools, and DB/vector lookups where tasks spend >95% of wall-clock time waiting on network sockets.
+   - **`multiprocessing` / `ProcessPoolExecutor` (CPU-bound tasks):** Required for heavy local computation (PDF/OCR parsing, local reranker/embedding inference, AST/static analysis) so CPU work does not contend on the Python GIL and freeze the `asyncio` event loop.
 
 ---
 
@@ -60,7 +69,24 @@
   ```
 - **Done when:** Running `python agent_with_guardrails.py` demonstrates safe execution, HITL denial blocking the destructive tool, and budget/step termination.
 
-### Task 3 (Complex): Context-Engineered Production Agent (`projects/03-production-agent/`)
+### Task 3 (Advanced): LangGraph `StateGraph` with Async Nodes & Reducers (`langgraph_agent.py`)
+**Real Use Case:** An order-support agent that classifies incoming queries, fans out concurrently to Orders + Shipping APIs in parallel `async def` nodes, conditionally routes to a discount calculator, and synthesizes a grounded answer.  
+**What You're Learning:** `StateGraph`, `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, conditional edges (`add_conditional_edges`), concurrent fan-out/fan-in without state locks, and `asyncio` vs. `multiprocessing`.
+
+- **Setup (when ready for live LangGraph / `ChatOpenAI`):**
+  ```bash
+  pip install langgraph langchain-openai
+  ```
+  *(If these packages are not yet installed in `.venv`, `langgraph_agent.py` automatically runs a pure-Python async `StateGraph` fallback simulator with identical `operator.add` reducer semantics; pass `--live` once installed with `.env` configured to use `ChatOpenAI`.)*
+- **Input:**
+  ```python
+  await run_query("Check status and shipping ETA for ORD-102 and apply a 15% discount.")
+  ```
+- **Expected Output:**
+  - `router` routes to `dispatch_lookup` → `order_node` + `shipping_node` execute concurrently (~50ms total instead of ~100ms sequential) → `operator.add` merges both `tool_results` and `audit_log` deltas cleanly → `merge_lookup` conditionally routes to `calculator_node` → `synthesize` returns the final answer.
+- **Done when:** Running `python langgraph_agent.py` completes both the concurrent lookup + conditional discount path and the direct-reply path without race conditions.
+
+### Task 4 (Complex): Context-Engineered Production Agent (`projects/03-production-agent/`)
 **Real Use Case:** A multi-step research and ops agent handling large tool outputs (logs, search results, long docs) across 8–15 steps without exceeding context limits or losing track of the original goal.
 - **Input:** A multi-part task requiring 5+ tool calls where two tools return verbose payloads (2,000+ chars each).
 - **Requirements:**
@@ -75,9 +101,11 @@
 - **Giving an agent too many tools:** 20 overlapping tools confuse tool selection. Keep tools focused, well-named, and strictly typed.
 - **Using `eval()` for math tools:** Never run raw `eval(expr)` on LLM-generated strings—use an AST-safe evaluator or dedicated functions.
 - **Swallowing tool exceptions:** Crashing the whole agent on a single bad argument wastes prior steps; returning `"ToolError: ..."` as an observation lets the LLM self-correct.
+- **Mutating shared state across concurrent async nodes without reducers:** Returning full overwritten lists instead of delta lists with `Annotated[list, operator.add]` causes silent data loss in parallel fan-out supersteps.
+- **Running CPU-bound parsing/inference directly inside `async def` nodes:** Heavy CPU loops block the `asyncio` event loop and stall every other concurrent LLM/HTTP call; offload CPU work with `asyncio.to_thread` or `ProcessPoolExecutor` (`multiprocessing`).
 - **Skipping HITL for side effects:** Read-only tools can be autonomous; anything that mutates data, spends money, or messages external users needs confirmation or strict scoping.
 
 ---
 
 ## Interview Takeaway
-> *"I prefer deterministic workflows by default and reach for a ReAct agent only when dynamic tool routing is needed—always bounded by `max_steps`, token budgets, safe observation truncation, and human-in-the-loop gates on high-impact tools."*
+> *"I understand pure-Python ReAct fundamentals—bounded `max_steps`, token budgets, safe observation truncation, and HITL gates—and scale them in production with LangGraph `StateGraph`, using `Annotated[list, operator.add]` reducers for lock-free concurrent async state updates, `asyncio` for I/O-bound tool/LLM fan-out, and `multiprocessing` for CPU-bound workloads."*

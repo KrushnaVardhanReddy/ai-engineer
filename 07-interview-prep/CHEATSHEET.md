@@ -48,14 +48,15 @@
   - **Workflow:** Fixed, deterministic code paths with LLM calls at specific steps.
   - **Agent:** LLM dynamically decides which tools to call and when to stop (e.g., **ReAct**: Reason → Act → Observe loop).
 - **Key Components:** Tools, Memory (short-term conversation + long-term external), Planning, and **Max-iteration / budget guardrails** to prevent infinite loops.
+- **LangGraph (`StateGraph`):** Models cyclic agent workflows as a typed state graph (`TypedDict`/`Annotated` **reducers** like `add_messages` merge node updates rather than overwriting) with conditional edges, checkpointing, and **async state** execution (`ainvoke` / `astream`) for concurrent I/O and HITL pauses.
 - **Human-in-the-Loop (HITL):** Require user approval before high-impact actions (e.g., sending emails, deleting data, payments).
 
 ---
 
 ## 6. Evaluations & Security
 - **RAG Metrics:**
-  - **Retrieval:** Recall@k, Precision@k, MRR.
-  - **Generation:** **Faithfulness** (grounded in context, no hallucination) and **Answer Relevance** (answers the user's question).
+  - **Retrieval:** Recall@k, Precision@k, MRR, and **NDCG@k** (position-aware ranking quality with logarithmic discount).
+  - **RAGAS / Context & Generation:** **Context Precision** (relevant chunks ranked above noise), **Context Recall** (ground-truth facts covered by retrieved chunks), **Faithfulness** (grounded in context, no hallucination), and **Answer Relevance** (answers the user's question).
 - **LLM-as-a-Judge:** Use a strong LLM with a clear rubric to score outputs at scale; validate against human labels.
 - **Security:**
   - **Prompt Injection:** Untrusted user/retrieved text hijacking system instructions. Mitigate with input/output guardrails, least-privilege tools, and strict data/instruction separation.
