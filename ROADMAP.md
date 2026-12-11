@@ -31,7 +31,8 @@
   - [ ] Streaming responses
   - [ ] Structured outputs (JSON mode / Pydantic schemas)
   - [ ] Tool / function calling & multi-step orchestration
-  - [ ] Retries, timeouts, and basic observability
+  - [ ] Retries, timeouts, and observability (tracing with **Langfuse**)
+  - [ ] Deterministic testing (`pytest` with mocked LLM responses & schema validation)
   - [ ] Prompt engineering (few-shot, chain-of-thought, prompt optimization)
 - **Project 1 (`projects/01-tool-using-assistant/`):** Build a streaming, tool-using CLI or API assistant.
 
@@ -43,7 +44,8 @@
   - [ ] Hybrid search (dense + BM25/keyword) & reranking
   - [ ] Query transformation, citation/grounding & **LangChain** runnable RAG chains
   - [ ] Basic RAG evaluation (faithfulness, relevance, retrieval recall)
-- **Project 2 (`projects/02-rag-app/`):** Build and deploy an end-to-end **RAG Application** (pure-Python Hybrid RRF core + **LangChain** integration) with evaluation metrics (your primary interview anchor project).
+  - [ ] *(Optional)* GraphRAG & Neo4j for multi-hop entity/relationship retrieval
+- **Project 2 (`projects/02-rag-app/`):** Build and deploy an end-to-end **RAG Application** (pure-Python Hybrid RRF core + **LangChain** integration) wrapped in **FastAPI + Docker** with evaluation metrics (your primary interview anchor project).
 
 ---
 
@@ -62,16 +64,17 @@ By Day 45, you should have:
 - **Topics:**
   - [ ] ReAct / tool-use loops, planning, memory (pure Python fundamentals)
   - [ ] **LangGraph (`StateGraph`)**: `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, and conditional edges
-  - [ ] Multi-step agent workflows, human-in-the-loop (HITL), and concurrency (`asyncio` vs `multiprocessing`)
-  - [ ] Context engineering for long-horizon tasks
+  - [ ] Multi-step agent workflows, multi-agent orchestration (subagents/handoffs), human-in-the-loop (HITL), and concurrency (`asyncio` vs `multiprocessing`)
+  - [ ] **MCP (Model Context Protocol):** building and connecting MCP servers/clients for standardized tool & data access
+  - [ ] Structured-data agents (text-to-SQL) & context engineering for long-horizon tasks
 - **Project 3 (`projects/03-production-agent/`):** Build a production-style agent orchestrated with **LangGraph (`StateGraph`)** + **LangChain** tools, guardrails, and HITL gates.
 
 ### Days 66–80 (15 Days): Evals, Security & AI System Design
 - **Folders:** `06-evals-security-system-design/`
 - **Topics:**
-  - [ ] LLM Evaluations (automated eval pipelines, LLM-as-a-judge)
-  - [ ] AI Security (prompt injection, guardrails, PII/red-teaming basics)
-  - [ ] AI System Design (latency, caching, cost optimization, scaling, LLMOps)
+  - [ ] LLM Evaluations (automated eval pipelines, LLM-as-a-judge, **Langfuse** evals)
+  - [ ] AI Security (**OWASP Top 10 for LLMs**: prompt injection, insecure output handling, excessive agency, guardrails, PII/red-teaming)
+  - [ ] AI System Design (latency, caching, cost optimization, scaling, LLMOps, and open-weight models via Hugging Face)
 
 ### Days 81–90 (10 Days): Dedicated Interview Prep
 - **Folders:** `07-interview-prep/`
