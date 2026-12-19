@@ -26,6 +26,11 @@
    - **`asyncio` (I/O-bound tasks):** Best for concurrent LLM API calls, HTTP tools, and DB/vector lookups where tasks spend >95% of wall-clock time waiting on network sockets.
    - **`multiprocessing` / `ProcessPoolExecutor` (CPU-bound tasks):** Required for heavy local computation (PDF/OCR parsing, local reranker/embedding inference, AST/static analysis) so CPU work does not contend on the Python GIL and freeze the `asyncio` event loop.
 
+7. **Production Agent Patterns:**
+   - **Self-correcting loops** in LangGraph (query rewriting, document grading, adaptive retrieval).
+   - **Multi-agent orchestration** (subagents/handoffs) and **structured-data (text-to-SQL)** agents.
+   - **MCP (Model Context Protocol):** building and connecting MCP servers/clients for standardized tool & data access.
+
 ---
 
 ## Real-World Tasks (Simple → Complex)

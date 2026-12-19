@@ -39,9 +39,9 @@
 ### Days 21–45 (25 Days): RAG (Retrieval-Augmented Generation) & Basic Evals
 - **Folders:** `04-rag/`, `projects/02-rag-app/`
 - **Topics:**
-  - [ ] Document ingestion & chunking strategies (pure Python + **LangChain** loaders/splitters)
+  - [ ] Document ingestion & layout-aware PDF parsing + chunking strategies (pure Python + **LangChain** loaders/splitters)
   - [ ] Embeddings & vector databases (plus **LangChain** retriever/vector-store abstractions)
-  - [ ] Hybrid search (dense + BM25/keyword) & reranking
+  - [ ] Hybrid search (dense + BM25/keyword) merged with **Reciprocal Rank Fusion (RRF)** & reranking
   - [ ] Query transformation, citation/grounding & **LangChain** runnable RAG chains
   - [ ] Basic RAG evaluation (faithfulness, relevance, retrieval recall)
   - [ ] *(Optional)* GraphRAG & Neo4j for multi-hop entity/relationship retrieval
@@ -63,7 +63,7 @@ By Day 45, you should have:
 - **Folders:** `05-agents/`, `projects/03-production-agent/`
 - **Topics:**
   - [ ] ReAct / tool-use loops, planning, memory (pure Python fundamentals)
-  - [ ] **LangGraph (`StateGraph`)**: `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, and conditional edges
+  - [ ] **LangGraph (`StateGraph`)**: `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, conditional edges, and self-correcting loops (query rewriting, document grading, adaptive retrieval)
   - [ ] Multi-step agent workflows, multi-agent orchestration (subagents/handoffs), human-in-the-loop (HITL), and concurrency (`asyncio` vs `multiprocessing`)
   - [ ] **MCP (Model Context Protocol):** building and connecting MCP servers/clients for standardized tool & data access
   - [ ] Structured-data agents (text-to-SQL) & context engineering for long-horizon tasks
@@ -74,7 +74,7 @@ By Day 45, you should have:
 - **Topics:**
   - [ ] LLM Evaluations (automated eval pipelines, LLM-as-a-judge, **Langfuse** evals)
   - [ ] AI Security (**OWASP Top 10 for LLMs**: prompt injection, insecure output handling, excessive agency, guardrails, PII/red-teaming)
-  - [ ] AI System Design (latency, caching, cost optimization, scaling, LLMOps, and open-weight models via Hugging Face)
+  - [ ] AI System Design (latency, **Redis** caching, cost optimization, scaling, LLMOps, and open-weight models via Hugging Face)
 
 ### Days 81–90 (10 Days): Dedicated Interview Prep
 - **Folders:** `07-interview-prep/`

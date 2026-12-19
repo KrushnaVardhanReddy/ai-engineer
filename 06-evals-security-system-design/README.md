@@ -15,7 +15,8 @@
    - **Defense in Depth:** Treat retrieved/user text strictly as untrusted data, scan inputs before calling the LLM, redact **PII/secrets** before external API calls or logging, and enforce least-privilege tool permissions.
 3. **AI System Design Levers:**
    - Track **TTFT** (Time to First Token), **TPOT** (Time Per Output Token), **p95 latency**, and **cost per 1k requests**.
-   - Optimize using **semantic/prompt caching**, **model routing** (small/fast model for simple queries, frontier model for hard reasoning), and bounded async concurrency.
+   - Optimize using **semantic/prompt caching (Redis)**, **model routing** (small/fast model for simple queries, frontier model for hard reasoning), **open-weight models via Hugging Face**, and bounded async concurrency.
+   - Frame security around the **OWASP Top 10 for LLMs** (prompt injection, insecure output handling, excessive agency) and **Langfuse evals**.
 
 ---
 

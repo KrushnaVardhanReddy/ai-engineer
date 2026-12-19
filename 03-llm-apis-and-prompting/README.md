@@ -22,6 +22,10 @@
 4. **Tool / Function Calling Loop:**
    - The LLM **never runs code itself**. You pass tool JSON schemas (`tools`), the LLM returns `tool_calls` (`name` + JSON `arguments`), your Python runtime executes the function safely, appends a `role: "tool"` message with `tool_call_id`, and calls the LLM again until it produces a final answer (or hits `max_steps`).
 
+5. **Observability & Deterministic Testing:**
+   - **Langfuse** tracing for latency, token usage, cost, and prompt/response inspection.
+   - **`pytest`** unit tests with mocked LLM responses and Pydantic schema validation.
+
 ---
 
 ## Real-World Tasks (Simple → Complex)
