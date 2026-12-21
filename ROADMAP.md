@@ -39,7 +39,7 @@
 ### Days 21–45 (25 Days): RAG (Retrieval-Augmented Generation) & Basic Evals
 - **Folders:** `04-rag/`, `projects/02-rag-app/`
 - **Topics:**
-  - [ ] Document ingestion & layout-aware PDF parsing + chunking strategies (pure Python + **LangChain** loaders/splitters)
+  - [ ] Document ingestion & layout-aware PDF parsing (`langchain-paperpilot`) + chunking strategies (pure Python + **LangChain** loaders/splitters)
   - [ ] Embeddings & vector databases (plus **LangChain** retriever/vector-store abstractions)
   - [ ] Hybrid search (dense + BM25/keyword) merged with **Reciprocal Rank Fusion (RRF)** & reranking
   - [ ] Query transformation, citation/grounding & **LangChain** runnable RAG chains

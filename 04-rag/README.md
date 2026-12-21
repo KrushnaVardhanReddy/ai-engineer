@@ -36,7 +36,7 @@
      - `answer_query(...)` → LCEL `Runnable` chain (`{"context": retriever | format_docs, "question": RunnablePassthrough()} | prompt | llm | StrOutputParser()`)
 
 6. **Production & Advanced Extensions:**
-   - **Layout-aware PDF parsing** for messy documents (preserving tables and reading order).
+   - **Layout-aware PDF parsing** (`langchain-paperpilot`) for messy documents (preserving tables and reading order).
    - **FastAPI + Docker** serving for `projects/02-rag-app/`.
    - *(Optional)* **GraphRAG & Neo4j** for multi-hop entity/relationship retrieval.
 
