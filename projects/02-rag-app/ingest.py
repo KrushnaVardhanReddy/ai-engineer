@@ -12,16 +12,28 @@ class DocumentChunk:
     text: str
 
 
+def validate_extracted_text(text: str, min_readable_ratio: float = 0.7) -> str:
+    """Ensure extracted text is non-empty and readable (rejects garbage/corrupted output)."""
+    stripped = text.strip()
+    if not stripped:
+        raise ValueError("Extracted text is empty (no text found or corrupted file).")
+    readable = sum(1 for ch in stripped if ch.isalnum() or ch.isspace() or ch in ".,;:!?-'\"()[]")
+    if (readable / len(stripped)) < min_readable_ratio:
+        raise ValueError("Extracted text appears unreadable or corrupted.")
+    return stripped
+
+
 def load_document(path: str) -> str:
     """Load a document using langchain-paperpilot if installed, else read as UTF-8 text."""
     try:
         from langchain_paperpilot import PaperPilotLoader  # type: ignore
 
         docs = PaperPilotLoader(path).load()
-        return "\n\n".join(d.page_content for d in docs)
+        raw = "\n\n".join(d.page_content for d in docs)
     except ImportError:
         with open(path, "r", encoding="utf-8") as f:
-            return f.read()
+            raw = f.read()
+    return validate_extracted_text(raw)
 
 
 def chunk_text(text: str, doc_id: str, chunk_size: int = 300, overlap: int = 50) -> list[DocumentChunk]:
