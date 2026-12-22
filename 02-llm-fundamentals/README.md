@@ -23,6 +23,15 @@
      ```
    - Use fast, inexpensive models (e.g., `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, `gpt-4o-mini`) for routing, summaries, and extraction; reserve frontier reasoning models for hard tasks.
 
+4. **Transformer Architecture (Self-Attention & Next-Token Prediction):**
+   - Modern LLMs are **decoder-only Transformers** that predict one token at a time (**autoregressive**).
+   - **Self-Attention** lets every token weigh its relationship to all prior tokens in the context window (using **Q/K/V** projections), which is why context length scales compute/memory and why **KV caching** speeds up generation.
+
+5. **How Models Are Trained & Prompt Caching:**
+   - **Pre-training:** Self-supervised next-token prediction on trillions of tokens (teaches world knowledge and language).
+   - **Post-training (SFT + RLHF / DPO):** Supervised fine-tuning on instruction/response pairs, followed by preference alignment so the model follows instructions safely.
+   - **Prompt Caching:** Providers cache repeated prompt prefixes (system instructions, few-shot examples, static docs) in KV memory, cutting input token cost and latency by ~50–90%.
+
 ---
 
 ## Real-World Tasks (Simple → Complex)
