@@ -40,7 +40,7 @@
 - **Folders:** `04-rag/`, `projects/02-rag-app/`
 - **Topics:**
   - [ ] Document ingestion & layout-aware PDF parsing (`langchain-paperpilot`) + chunking strategies (pure Python + **LangChain** loaders/splitters)
-  - [ ] Embeddings & vector databases (plus **LangChain** retriever/vector-store abstractions)
+  - [ ] Embeddings & vector databases (plus **LangChain** retriever/vector-store abstractions and **Postgres + `pgvector`** for production metadata filtering)
   - [ ] Hybrid search (dense + BM25/keyword) merged with **Reciprocal Rank Fusion (RRF)** & reranking
   - [ ] Query transformation, citation/grounding & **LangChain** runnable RAG chains
   - [ ] Basic RAG evaluation (faithfulness, relevance, retrieval recall)
@@ -65,7 +65,8 @@ By Day 45, you should have:
   - [ ] ReAct / tool-use loops, planning, memory (pure Python fundamentals)
   - [ ] **LangGraph (`StateGraph`)**: `TypedDict` state + `Annotated[list, operator.add]` reducers, `async def` nodes, conditional edges, and self-correcting loops (query rewriting, document grading, adaptive retrieval)
   - [ ] Multi-step agent workflows, multi-agent orchestration (subagents/handoffs), human-in-the-loop (HITL), and concurrency (`asyncio` vs `multiprocessing`)
-  - [ ] **MCP (Model Context Protocol):** building and connecting MCP servers/clients for standardized tool & data access
+  - [ ] **MCP (Model Context Protocol), Agent Skills & A2A:** building/connecting MCP servers, packaging reusable Agent Skills, and Agent-to-Agent (A2A) delegation
+  - [ ] **Tool Trajectory Evals:** evaluating *which* tools an agent called and in what order (e.g., asserting `search_docs` runs before `answer_user` without redundant loops)
   - [ ] Structured-data agents (text-to-SQL) & context engineering for long-horizon tasks
 - **Project 3 (`projects/03-production-agent/`):** Build a production-style agent orchestrated with **LangGraph (`StateGraph`)** + **LangChain** tools, guardrails, and HITL gates.
 
@@ -74,7 +75,8 @@ By Day 45, you should have:
 - **Topics:**
   - [ ] LLM Evaluations (automated eval pipelines, LLM-as-a-judge, **Langfuse** evals)
   - [ ] AI Security (**OWASP Top 10 for LLMs**: prompt injection, insecure output handling, excessive agency, guardrails, PII/red-teaming)
-  - [ ] AI System Design (latency, **Redis** caching, cost optimization, scaling, LLMOps, and open-weight models via Hugging Face)
+  - [ ] AI System Design (latency, **Redis** caching, **model routing**—sending simple queries to fast/cheap models and complex ones to frontier models—scaling, LLMOps, and self-hosted open-weight models via **vLLM** / Hugging Face)
+  - [ ] Enterprise AI Basics (document-level **RBAC/permissions** in RAG so users only retrieve authorized docs, plus **audit trails** for agent tool calls)
 
 ### Days 81–90 (10 Days): Dedicated Interview Prep
 - **Folders:** `07-interview-prep/`
